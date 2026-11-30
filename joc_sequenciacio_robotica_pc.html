@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repte de seqüenciació · Robòtica i pensament computacional</title>
+<style>
+:root{--ink:#17243a;--muted:#5d6b80;--line:#dce3ec;--bg:#f3f6fa;--panel:#fff;--accent:#2457a7;--accent2:#e8f0ff;--good:#18794e;--bad:#b42318;--shadow:0 8px 24px rgba(25,45,75,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:#142b4a;color:white;padding:22px max(20px,calc((100vw - 1200px)/2));}
+header h1{font-size:clamp(1.25rem,3vw,2rem);margin:0 0 5px}header p{margin:0;color:#d8e5f6}
+main{max-width:1200px;margin:24px auto;padding:0 18px 48px}
+.topline{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.progress-wrap{flex:1;min-width:220px}.progress-label{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);margin-bottom:6px}.progress{height:9px;background:#e1e7ef;border-radius:99px;overflow:hidden}.bar{height:100%;width:0;background:var(--accent);transition:width .2s}
+button{font:inherit;border:0;border-radius:10px;padding:10px 15px;cursor:pointer;font-weight:650}
+button:focus-visible,.drop:focus-visible,.card:focus-visible{outline:3px solid #f4b740;outline-offset:2px}
+.primary{background:var(--accent);color:white}.secondary{background:#e8edf4;color:var(--ink)}.ghost{background:transparent;color:var(--accent);border:1px solid #c7d5e8}.danger{background:#fff0ef;color:var(--bad)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px;margin-bottom:18px}
+h2{font-size:1.45rem;margin:0 0 8px}.description{color:var(--muted);max-width:900px;margin:0}
+.instructions{font-size:.92rem;color:var(--muted);margin-top:14px;background:#f7f9fc;padding:12px 14px;border-radius:10px}
+.layout{display:grid;grid-template-columns:minmax(250px,.85fr) minmax(0,2fr);gap:18px;align-items:start}
+.source{position:sticky;top:12px}.source h3,.levels h3{margin:0 0 12px;font-size:1rem}
+.cards{display:grid;gap:10px}
+.card{background:white;border:1px solid #cbd6e4;border-left:4px solid #6c8dbd;border-radius:11px;padding:12px 13px;cursor:grab;box-shadow:0 2px 6px rgba(20,40,70,.04);font-size:.94rem;user-select:none}
+.card:active{cursor:grabbing}.card.selected{outline:3px solid #f1b84b;background:#fffaf0}.card.placed{border-left-color:var(--good);cursor:grab}
+.dropzones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.drop{border:2px dashed #bdc9d8;border-radius:12px;min-height:145px;padding:12px;background:#fbfcfe;transition:.15s}
+.drop.over{background:#edf4ff;border-color:var(--accent)}.drop h4{margin:0 0 8px;color:var(--accent);font-size:.98rem}
+.drop .hint{color:#8793a4;font-size:.84rem}.drop .card{margin-top:8px}
+.feedback{min-height:28px;margin-top:12px;font-weight:650}.feedback.good{color:var(--good)}.feedback.bad{color:var(--bad)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:18px}
+.actions .group{display:flex;gap:8px;flex-wrap:wrap}
+.notice{font-size:.88rem;color:var(--muted)}
+#finish{display:none}.summary-row{padding:14px 0;border-bottom:1px solid var(--line)}.summary-row:last-child{border:0}
+.summary-row h3{margin:0 0 8px}.summary-level{margin:6px 0}.summary-level strong{color:var(--accent)}
+footer{text-align:center;color:#738096;font-size:.82rem;padding:12px}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.source{position:static}.dropzones{grid-template-columns:1fr}.drop{min-height:105px}.panel{padding:16px}}
+@media print{header,.topline,.actions,.instructions,footer{display:none!important}body{background:white}.panel{box-shadow:none;border:0;padding:0}main{max-width:none;margin:0;padding:0}.summary-row{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Repte de seqüenciació</h1>
+  <p>Robòtica i pensament computacional · Grup de treball d’infantil i primària</p>
+</header>
+<main>
+  <section id="game">
+    <div class="topline">
+      <div class="progress-wrap">
+        <div class="progress-label"><span id="stepLabel">Concepte 1 de 13</span><span id="placedLabel">0 de 7 continguts col·locats</span></div>
+        <div class="progress"><div class="bar" id="bar"></div></div>
+      </div>
+      <button class="ghost" id="restartAll">Reinicia el joc</button>
+    </div>
+    <div class="panel">
+      <h2 id="concept"></h2>
+      <p class="description" id="description"></p>
+      <div class="instructions"><strong>Com es juga:</strong> arrossega cada targeta fins al nivell que consideris adequat. En dispositius tàctils, toca una targeta i després el nivell de destinació. Pots moure les targetes tantes vegades com vulguis.</div>
+    </div>
+    <div class="layout">
+      <section class="panel source">
+        <h3>Continguts per ordenar</h3>
+        <div class="cards" id="cards"></div>
+      </section>
+      <section class="panel levels">
+        <h3>Ordena per nivell educatiu</h3>
+        <div class="dropzones" id="dropzones"></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+      </section>
+    </div>
+    <div class="actions">
+      <div class="group">
+        <button class="secondary" id="prev">← Anterior</button>
+        <button class="secondary" id="next">Següent →</button>
+      </div>
+      <div class="group">
+        <button class="ghost" id="check">Comprova l'ordenació</button>
+        <button class="primary" id="finishBtn">Acaba i crea la proposta</button>
+      </div>
+    </div>
+    <p class="notice">La proposta és una eina de treball col·lectiu. Les ubicacions resultants no es presenten com una seqüenciació curricular oficial.</p>
+  </section>
+  <section id="finish" class="panel">
+    <h2>La vostra proposta de seqüenciació</h2>
+    <p class="description">Revisa el resultat i descarrega'l en PDF. El document recull les decisions del grup per a cada concepte i nivell educatiu.</p>
+    <div id="summary"></div>
+    <div class="actions">
+      <div class="group"><button class="secondary" id="backToGame">← Torna al joc</button></div>
+      <div class="group"><button class="primary" id="downloadPdf">Descarrega la proposta en PDF</button><button class="ghost" onclick="window.print()">Imprimeix / Desa com a PDF</button></div>
+    </div>
+    <p class="notice">Per generar el PDF descarregable s'utilitza jsPDF. Cal connexió a internet per carregar aquesta biblioteca; si no està disponible, fes servir «Imprimeix / Desa com a PDF».</p>
+  </section>
+</main>
+<footer>Activitat de co-disseny · Mentoria 4.0</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const DATA = [{"concept": "Seqüenciació bàsica", "description": "Desenvolupament del pensament computacional per identificar i ordenar seqüències lògiques en la resolució de problemes digitals i analògics.", "levels": [{"level": "INF", "text": "Ordenar accions del dia a dia (primer rentar les mans, després esmorzar)."}, {"level": "CI", "text": "Seqüenciar passos en jocs manipulatius (Bee-Bots, Tale-Bot)."}, {"level": "CM", "text": "Crear seqüències senzilles en entorns visuals (Scratch Jr.)."}, {"level": "CS", "text": "Programar seqüències més complexes amb condicionals bàsics."}, {"level": "1r-3r", "text": "Dissenyar algoritmes seqüencials en plataformes de codi visual (Scratch, App Inventor)."}, {"level": "4t", "text": "Aplicació d’algorismes seqüencials en llenguatges textuals (Python, JavaScript)."}, {"level": "Batx", "text": "Desenvolupament de sistemes seqüencials en programació avançada o simulació."}]}, {"concept": "Aplicació d'estratègies de pensament computacional", "description": "Ús d’estratègies algorítmiques per analitzar i descompondre problemes en passos estructurats, aplicant patrons i pensament lògic.", "levels": [{"level": "INF", "text": "Classificar i ordenar objectes segons criteris simples."}, {"level": "CI", "text": "Identificar patrons i resoldre problemes senzills pas a pas."}, {"level": "CM", "text": "Introducció al pensament algorítmic amb jocs i activitats de descomposició."}, {"level": "CS", "text": "Aplicació de l’abstracció i descomposició en projectes simples de programació."}, {"level": "1r-3r", "text": "Resolució de problemes computacionals amb estructures lògiques."}, {"level": "4t", "text": "Anàlisi de problemes amb heurístiques computacionals."}, {"level": "Batx", "text": "Aplicació de models computacionals en àmbits científics i tecnològics."}]}, {"concept": "Programació visual i textual", "description": "Desenvolupament de la competència digital a través de llenguatges de programació gràfics i textuals per resoldre reptes i crear projectes interactius.", "levels": [{"level": "INF", "text": "Experimentació amb eines de programació bàsica per blocs (Bee-Bots, Tale-Bot?)."}, {"level": "CI", "text": "Introducció a entorns visuals de programació (Scratch Jr.)."}, {"level": "CM", "text": "Creació de projectes senzills amb Scratch i Makey Makey."}, {"level": "CS", "text": "Disseny de videojocs o simulacions amb Scratch i micro:bit."}, {"level": "1r-3r", "text": "Transició de codi per blocs a llenguatges textuals (Python bàsic)."}, {"level": "4t", "text": "Programació textual en entorns avançats (Arduino, SP32)."}, {"level": "Batx", "text": "Desenvolupament d'aplicacions i anàlisi de sistemes complexos."}]}, {"concept": "Esdeveniments", "description": "Comprensió i aplicació de la gestió d'esdeveniments en programes informàtics per afavorir la interactivitat i la resposta a accions de l’usuari.", "levels": [{"level": "INF", "text": "Reconeixement d’accions que generen una resposta (pitjar un botó, fer soroll)."}, {"level": "CI", "text": "Programació d’esdeveniments senzills en jocs digitals (personatges que responen a clics)."}, {"level": "CM", "text": "Ús de sensors i entrades en programació per detectar accions."}, {"level": "CS", "text": "Creació de projectes interactius amb respostes a esdeveniments múltiples."}, {"level": "1r-3r", "text": "Implementació d’accions basades en interacció (videojocs, webs dinàmiques)."}, {"level": "4t", "text": "Creació de sistemes d’interacció avançats amb múltiples entrades i sortides."}, {"level": "Batx", "text": "Desenvolupament d’interfícies d’usuari i sistemes complexos."}]}, {"concept": "Condicionals", "description": "Aplicació de la lògica condicional en la presa de decisions automatitzada, afavorint la resolució de problemes i la construcció de seqüències alternatives.", "levels": [{"level": "INF", "text": "Reconeixement de situacions de “si passa això, passa allò” en el joc."}, {"level": "CI", "text": "Aplicació de condicionals simples en històries interactives (Scratch Jr.)."}, {"level": "CM", "text": "Ús de condicions en jocs digitals senzills (si toca la vora, rebota)."}, {"level": "CS", "text": "Programació amb múltiples condicions (si..., llavors..., sinó...)."}, {"level": "1r-3r", "text": "Condicionals amb lògica booleana en programació textual."}, {"level": "4t", "text": "Condicionals anidats i estructures complexes en projectes de programació."}, {"level": "Batx", "text": "Implementació d'algoritmes de presa de decisions avançats."}]}, {"concept": "Bucles", "description": "Ús de l’estructura iterativa per optimitzar processos repetitius en entorns digitals, millorant l’eficiència de les solucions algorísmiques.", "levels": [{"level": "INF", "text": "Repetició d’accions en el joc (picar de mans, girar)."}, {"level": "CI", "text": "Repeticions en activitats de programació bàsica."}, {"level": "CM", "text": "Ús de bucles senzills en Scratch (repetir X vegades)."}, {"level": "CS", "text": "Implementació de bucles en projectes de programació."}, {"level": "1r-3r", "text": "Ús de bucles iteratius en llenguatges textuals (for, while)."}, {"level": "4t", "text": "Optimització d'algoritmes amb iteracions eficients."}, {"level": "Batx", "text": "Implementació de bucles en projectes d’alt rendiment."}]}, {"concept": "Variables", "description": "Identificació i ús de variables per emmagatzemar i gestionar informació en la resolució de problemes i la creació de models digitals.", "levels": [{"level": "INF", "text": "Identificació de conceptes que canvien (temps, alçada)."}, {"level": "CI", "text": "Introducció a valors canviants en jocs interactius."}, {"level": "CM", "text": "Creació de projectes amb variables senzilles (puntuacions en jocs)."}, {"level": "CS", "text": "Programació de jocs amb variables múltiples i operacions bàsiques."}, {"level": "1r-3r", "text": "Ús de variables en programació textual per emmagatzemar informació."}, {"level": "4t", "text": "Implementació d’estructures de dades avançades."}, {"level": "Batx", "text": "Disseny i ús de bases de dades en projectes aplicats."}]}, {"concept": "Modularitat: funcions", "description": "Desenvolupament d’habilitats per estructurar el codi en blocs reutilitzables, afavorint la modularitat i l’eficiència en la programació.", "levels": [{"level": "INF", "text": "Agrupació de tasques repetitives en rutines del dia a dia."}, {"level": "CI", "text": "Identificació de patrons repetitius en activitats."}, {"level": "CM", "text": "Creació de blocs reutilitzables en Scratch."}, {"level": "CS", "text": "Ús de funcions en entorns de programació visual."}, {"level": "1r-3r", "text": "Programació modular amb definició de funcions en Python."}, {"level": "4t", "text": "Optimització de codi amb funcions i pas de paràmetres."}, {"level": "Batx", "text": "Arquitectura de programari modular i reutilitzable."}]}, {"concept": "Depuració i optimització", "description": "Aplicació d’estratègies de revisió i millora del codi per corregir errors i augmentar la qualitat i eficiència de les solucions digitals.", "levels": [{"level": "INF", "text": "Reconeixement d’errors en seqüències de joc."}, {"level": "CI", "text": "Identificació d’errors en activitats digitals senzilles."}, {"level": "CM", "text": "Depuració de codi mitjançant prova i error en Scratch."}, {"level": "CS", "text": "Ús d'eines de depuració en entorns de programació."}, {"level": "1r-3r", "text": "Aplicació d’estratègies d’optimització de codi."}, {"level": "4t", "text": "Depuració avançada i anàlisi de rendiment del codi."}, {"level": "Batx", "text": "Implementació de metodologies de testatge de codi."}]}, {"concept": "Codi net", "description": "Aplicació de bones pràctiques en l’escriptura de codi, fomentant la claredat, l’eficiència i la documentació adequada per facilitar-ne la comprensió i manteniment.", "levels": [{"level": "INF", "text": "Explicació clara de les tasques a fer."}, {"level": "CI", "text": "Ordenació i claredat en estructures de programació visual."}, {"level": "CM", "text": "Documentació de projectes de programació visual."}, {"level": "CS", "text": "Ús de bones pràctiques en programació."}, {"level": "1r-3r", "text": "Aplicació d'estàndards de codi net en programació textual."}, {"level": "4t", "text": "Implementació de patrons de disseny eficients."}, {"level": "Batx", "text": "Desenvolupament de programari amb criteris de qualitat de codi."}]}, {"concept": "Sensors i actuadors", "description": "Interacció amb dispositius físics mitjançant programació per captar informació i generar respostes en entorns de robòtica educativa.", "levels": [{"level": "INF", "text": "Experimentació amb sons i moviments en joguines interactives."}, {"level": "CI", "text": "Ús bàsic de sensors amb micro:bit o Makey Makey."}, {"level": "CM", "text": "Creació de projectes amb resposta a sensors (llum, moviment)."}, {"level": "CS", "text": "Programació de dispositius físics interactius."}, {"level": "1r-3r", "text": "Desenvolupament de projectes de robòtica educativa."}, {"level": "4t", "text": "Aplicació de sistemes físics en projectes IoT."}, {"level": "Batx", "text": "Programació de sistemes ciberfísics avançats."}]}, {"concept": "Interaccions multimodals", "description": "Disseny d’entorns interactius amb diferents modalitats d’entrada i sortida (veu, gestos, pantalla tàctil), desenvolupant interfícies accessibles i inclusives.", "levels": [{"level": "INF", "text": "Exploració de diferents formes d’interacció (veu, moviment)."}, {"level": "CI", "text": "Creació de jocs amb diferents formes d’entrada i resposta."}, {"level": "CM", "text": "Disseny d’entorns digitals amb múltiples entrades i sortides."}, {"level": "CS", "text": "Aplicació de tecnologies d’accessibilitat en interfícies digitals."}, {"level": "1r-3r", "text": "Desenvolupament d’interfícies adaptatives."}, {"level": "4t", "text": "Implementació de sistemes multimodals en projectes digitals."}, {"level": "Batx", "text": "Aplicació d’intel·ligència artificial per a interaccions avançades."}]}, {"concept": "IoT i connectivitat", "description": "Comprensió i ús d’objectes intel·ligents connectats a internet per analitzar dades i automatitzar processos en aplicacions quotidianes i educatives.", "levels": [{"level": "INF", "text": "Reconeixement d’objectes que es connecten (tablet, wifi)."}, {"level": "CI", "text": "Comprensió bàsica de connexions digitals."}, {"level": "CM", "text": "Experimentació amb projectes senzills de connexió de dispositius."}, {"level": "CS", "text": "Ús d’entorns IoT per a projectes escolars."}, {"level": "1r-3r", "text": "Programació de dispositius connectats a la xarxa."}, {"level": "4t", "text": "Implementació de solucions IoT en projectes educatius."}, {"level": "Batx", "text": "Desenvolupament d’aplicacions IoT avançades."}]}];
+const LEVELS = ["INF","CI","CM","CS","1r-3r","4t","Batx"];
+let current=0, selected=null;
+const placements = DATA.map(item => Object.fromEntries(LEVELS.map(l=>[l,[]])));
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function shuffle(a){let x=[...a];for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;}
+function cardId(i,j){return `c${i}_${j}`;}
+function getText(i,j){return DATA[i].levels[j].text;}
+function render(){
+ const item=DATA[current]; $("concept").textContent=item.concept; $("description").textContent=item.description;
+ $("stepLabel").textContent=`Concepte ${current+1} de ${DATA.length}`;
+ $("bar").style.width=`${(current+1)/DATA.length*100}%`;
+ $("prev").disabled=current===0; $("next").disabled=current===DATA.length-1;
+ $("cards").innerHTML=""; $("dropzones").innerHTML=""; $("feedback").textContent=""; $("feedback").className="feedback";
+ const placedCount=LEVELS.reduce((n,l)=>n+placements[current][l].length,0);
+ $("placedLabel").textContent=`${placedCount} de ${LEVELS.length} continguts col·locats`;
+ // Unplaced cards only; randomized order is stable per screen during the session.
+ let all=Array.from({length:LEVELS.length},(_,j)=>j);
+ if(!window.orderCache)window.orderCache={};
+ if(!orderCache[current])orderCache[current]=shuffle(all);
+ orderCache[current].forEach(j=>{
+   if(LEVELS.some(l=>placements[current][l].includes(j)))return;
+   const el=document.createElement("div");el.className="card";el.draggable=true;el.tabIndex=0;el.dataset.item=j;el.id=cardId(current,j);el.textContent=getText(current,j);
+   el.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",String(j));});
+   el.addEventListener("click",()=>{selected=j;document.querySelectorAll(".card").forEach(c=>c.classList.remove("selected"));el.classList.add("selected");});
+   el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selected=j;el.classList.add("selected");}});
+   $("cards").appendChild(el);
+ });
+ LEVELS.forEach(level=>{
+   const box=document.createElement("div");box.className="drop";box.dataset.level=level;box.tabIndex=0;
+   box.innerHTML=`<h4>${esc(level)}</h4><div class="hint">Deixa anar aquí el contingut corresponent</div>`;
+   box.addEventListener("dragover",e=>{e.preventDefault();box.classList.add("over")});
+   box.addEventListener("dragleave",()=>box.classList.remove("over"));
+   box.addEventListener("drop",e=>{e.preventDefault();box.classList.remove("over");const j=Number(e.dataTransfer.getData("text/plain"));moveCard(j,level)});
+   box.addEventListener("click",()=>{if(selected!==null){moveCard(selected,level);selected=null;}});
+   box.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&selected!==null){e.preventDefault();moveCard(selected,level);selected=null;}});
+   placements[current][level].forEach(j=>{
+     const el=document.createElement("div");el.className="card placed";el.draggable=true;el.tabIndex=0;el.dataset.item=j;el.textContent=getText(current,j);
+     el.addEventListener("dragstart",e=>e.dataTransfer.setData("text/plain",String(j)));
+     el.addEventListener("click",()=>{selected=j;el.classList.add("selected");$("feedback").textContent="Targeta seleccionada: tria un altre nivell per moure-la."});
+     box.appendChild(el);
+   });
+   $("dropzones").appendChild(box);
+ });
+ $("next").disabled=current===DATA.length-1;
+}
+function moveCard(j,level){
+ LEVELS.forEach(l=>{placements[current][l]=placements[current][l].filter(x=>x!==j)});
+ placements[current][level].push(j);selected=null;render();
+}
+$("prev").onclick=()=>{if(current>0){current--;render()}};
+$("next").onclick=()=>{if(current<DATA.length-1){current++;render()}};
+$("check").onclick=()=>{
+ const missing=LEVELS.reduce((n,l)=>n+placements[current][l].length,0);
+ const fb=$("feedback");fb.className="feedback";
+ if(missing<LEVELS.length){fb.classList.add("bad");fb.textContent=`Encara queden ${LEVELS.length-missing} continguts per col·locar.`;return;}
+ // In this activity the source spreadsheet provides a reference mapping; feedback is formative.
+ const correct=LEVELS.reduce((n,l,idx)=>n+(placements[current][l].includes(idx)?1:0),0);
+ fb.classList.add(correct===LEVELS.length?"good":"bad");
+ fb.textContent=correct===LEVELS.length?"Ordenació coincident amb la proposta de referència.":"Ordenació diferent de la proposta de referència. Podeu mantenir el vostre criteri: la finalitat és construir una proposta compartida.";
+};
+$("restartAll").onclick=()=>{
+ if(!confirm("Vols esborrar totes les col·locacions i començar de nou?"))return;
+ DATA.forEach((_,i)=>LEVELS.forEach(l=>placements[i][l]=[]));orderCache={};current=0;selected=null;render();
+};
+function buildSummary(){
+ let out="";
+ DATA.forEach((item,i)=>{
+   out+=`<div class="summary-row"><h3>${esc(item.concept)}</h3><p class="description">${esc(item.description)}</p>`;
+   LEVELS.forEach(l=>{
+     const vals=placements[i][l].map(j=>getText(i,j));
+     out+=`<div class="summary-level"><strong>${esc(l)}:</strong> ${vals.length?vals.map(esc).join(" · "):"<em>Sense continguts assignats</em>"}</div>`;
+   });
+   out+="</div>";
+ });
+ $("summary").innerHTML=out;
+}
+$("finishBtn").onclick=()=>{$("game").style.display="none";$("finish").style.display="block";buildSummary();window.scrollTo(0,0)};
+$("backToGame").onclick=()=>{$("finish").style.display="none";$("game").style.display="block";render();window.scrollTo(0,0)};
+$("downloadPdf").onclick=()=>{
+ if(!window.jspdf){alert("No s'ha pogut carregar la biblioteca PDF. Utilitza «Imprimeix / Desa com a PDF».");return;}
+ const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4"});
+ const margin=15, pageW=210, pageH=297;let y=18;
+ const clean=s=>String(s).normalize("NFC");
+ function addText(text,x,yy,maxW,size=9,style="normal"){
+   doc.setFont("helvetica",style);doc.setFontSize(size);
+   const lines=doc.splitTextToSize(clean(text),maxW);
+   if(yy+lines.length*(size*.42+1)>pageH-15){doc.addPage();yy=18;}
+   doc.text(lines,x,yy);return yy+lines.length*(size*.42+1);
+ }
+ doc.setFont("helvetica","bold");doc.setFontSize(17);doc.text("Proposta de seqüenciació",margin,y);y+=9;
+ y=addText("Robòtica i pensament computacional · Grup de treball d'infantil i primària",margin,y,pageW-2*margin,9);y+=5;
+ y=addText("Document de treball elaborat pels participants. Les assignacions són una proposta del grup i no una seqüenciació curricular oficial.",margin,y,pageW-2*margin,8);y+=7;
+ DATA.forEach((item,i)=>{
+   if(y>pageH-35){doc.addPage();y=18;}
+   doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text(clean(item.concept),margin,y);y+=6;
+   y=addText(item.description,margin,y,pageW-2*margin,8);y+=2;
+   LEVELS.forEach(l=>{
+     const vals=placements[i][l].map(j=>getText(i,j));
+     y=addText(`${l}: ${vals.length?vals.join(" | "):"Sense continguts assignats"}`,margin+2,y,pageW-2*margin-2,8);
+   });
+   y+=5;
+ });
+ const pages=doc.getNumberOfPages();
+ for(let p=1;p<=pages;p++){doc.setPage(p);doc.setFontSize(8);doc.setFont("helvetica","normal");doc.text(`${p} / ${pages}`,pageW-margin,pageH-8,{align:"right"});}
+ doc.save("proposta-sequenciacio-robotica-pc.pdf");
+};
+render();
+</script>
+</body></html>
